@@ -74,20 +74,35 @@ export function AIAssistantPage() {
     setSending(true);
     try {
       await appendChatMessage('user', clean);
-      const res = await fetch('/api/ai/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: clean,
-          history: chatHistory.slice(-8).map((c) => ({ role: c.role, content: c.content })),
-          holidays,
-          activeProposal: kegiatanList[0] || null,
-          mode: 'chat',
-        }),
-      });
-      const data = (await res.json()) as { reply?: string; error?: string };
-      if (!res.ok) throw new Error(data.error || 'Gagal menghubungi AI.');
-      await appendChatMessage('assistant', data.reply || '');
+      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+if (!apiKey) throw new Error('API Key Gemini belum diset di environment variables.');
+
+const historyText = chatHistory.slice(-8).map((c) => `${c.role}: ${c.content}`).join('\n');
+const systemPrompt = `Kamu adalah asisten perencana kegiatan SMA. Jawab dengan singkat, jelas, dan terstruktur dalam Bahasa Indonesia.
+Konteks Hari Libur: ${JSON.stringify(holidays)}
+Konteks Proposal Aktif: ${activeProposal ? activeProposal.judul : 'Tidak ada'}
+
+Riwayat Percakapan:
+${historyText}
+
+User: ${clean}
+Assistant:`;
+
+const res = await fetch(
+  `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+  {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: systemPrompt }] }]
+    })
+  }
+);
+
+const data = await res.json();
+if (!res.ok) throw new Error(data.error?.message || 'Gagal menghubungi AI.');
+const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Maaf, saya tidak bisa merespons saat ini.';
+await appendChatMessage('assistant', replyText);
     } catch (err) {
       addToast({
         title: 'AI Asisten gagal merespons',
@@ -110,17 +125,40 @@ export function AIAssistantPage() {
 
     setAutoFilling(true);
     try {
-      const res = await fetch('/api/ai/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: promptBasis,
-          holidays,
-          mode: 'autofill',
-        }),
-      });
-      const data = (await res.json()) as AutoFillPayload & { error?: string };
-      if (!res.ok) throw new Error(data.error || 'Gagal membuat draf proposal.');
+      const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+
+const promptJSON = `Buatkan draf proposal kegiatan sekolah berdasarkan permintaan: "${promptBasis}".
+Kembalikan HANYA format JSON valid (tanpa markdown) dengan struktur:
+{
+  "reply": "penjelasan singkat",
+  "proposal": { "judul": "...", "kategori": "OSIS", "tema": "...", "deskripsi": "...", "tujuan": "...", "targetPeserta": "...", "lokasi": "...", "tanggalMulai": "YYYY-MM-DD", "tanggalSelesai": "YYYY-MM-DD" },
+  "budgetItems": [{ "namaItem": "...", "kategori": "...", "qty": 1, "satuan": "unit", "hargaSatuan": 10000 }],
+  "rundownItems": [{ "waktuMulai": "08:00", "waktuSelesai": "09:00", "sesi": "...", "penanggungJawab": "...", "lokasi": "..." }],
+  "timelineTasks": [{ "judul": "...", "deadline": "YYYY-MM-DD", "picName": "..." }]
+}`;
+
+const res = await fetch(
+  `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+  {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: promptJSON }] }],
+      generationConfig: { responseMimeType: "application/json" }
+    })
+  }
+);
+
+const aiData = await res.json();
+if (!res.ok) throw new Error(aiData.error?.message || 'Gagal membuat draf proposal.');
+
+const rawText = aiData.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+let data: AutoFillPayload;
+try {
+  data = JSON.parse(rawText);
+} catch (e) {
+  throw new Error('Format balasan AI tidak valid.');
+}
       setLastDraft(data);
       if (data.reply) {
         await appendChatMessage('assistant', `[Draf Proposal Siap] ${data.reply}`);
