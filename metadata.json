@@ -1,0 +1,6 @@
+{
+  "name": "EventCampus",
+  "description": "Platform perencanaan dan manajemen kegiatan SMA Swasta berbasis AI dengan pengingat otomatis dan integrasi hari libur nasional.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

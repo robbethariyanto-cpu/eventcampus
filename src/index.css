@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy-950: #08182E;
+  --color-navy-900: #0F294A;
+  --color-navy-800: #173B66;
+  --color-navy-700: #1F4E84;
+  --color-navy-600: #2965A8;
+  --color-gold-500: #F59E0B;
+  --color-gold-600: #D97706;
+  --color-gold-400: #FBBF24;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  /* Prevent automatic iOS Safari zoom on form inputs (<16px) */
+  @media (max-width: 767px) {
+    input, select, textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* FullCalendar Mobile & Dark Mode Integration */
+.fc {
+  --fc-border-color: rgb(226 232 240);
+  --fc-today-bg-color: rgba(245, 158, 11, 0.12);
+  --fc-button-bg-color: #0F294A;
+  --fc-button-border-color: #0F294A;
+  --fc-button-hover-bg-color: #173B66;
+  --fc-button-hover-border-color: #173B66;
+  --fc-button-active-bg-color: #F59E0B;
+  --fc-button-active-border-color: #F59E0B;
+  --fc-page-bg-color: transparent;
+  font-size: 0.8125rem;
+}
+
+.dark .fc {
+  --fc-border-color: rgb(30 41 59);
+  --fc-today-bg-color: rgba(245, 158, 11, 0.14);
+  --fc-button-bg-color: #1E293B;
+  --fc-button-border-color: #334155;
+  --fc-button-hover-bg-color: #334155;
+  --fc-button-active-bg-color: #F59E0B;
+  --fc-button-active-border-color: #F59E0B;
+  color: rgb(241 245 249);
+}
+
+.fc .fc-toolbar {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fc .fc-toolbar-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.fc .fc-button {
+  min-height: 36px;
+  border-radius: 0.625rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+

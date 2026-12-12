@@ -1,0 +1,333 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Data profil pribadi dan preferensi pengguna EventCampus (PII terisolasi).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "role": {
+          "type": "string",
+          "enum": ["kepala_sekolah", "wakasek", "ketua_panitia", "guru", "siswa_osis"]
+        },
+        "kelasAtauJabatan": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "notificationPrefs": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserDirectory": {
+      "title": "UserDirectory",
+      "description": "Direktori anggota sekolah non-PII untuk penugasan panitia kegiatan.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "role": {
+          "type": "string",
+          "enum": ["kepala_sekolah", "wakasek", "ketua_panitia", "guru", "siswa_osis"]
+        },
+        "kelasAtauJabatan": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "schoolScope": {
+          "type": "string",
+          "enum": ["sma"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "schoolScope", "updatedAt"]
+    },
+    "Kegiatan": {
+      "title": "Kegiatan",
+      "description": "Dokumen utama proposal dan manajemen kegiatan SMA.",
+      "type": "object",
+      "properties": {
+        "judul": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "kategori": { "type": "string", "maxLength": 60 },
+        "tema": { "type": "string", "maxLength": 200 },
+        "deskripsi": { "type": "string", "maxLength": 4000 },
+        "tujuan": { "type": "string", "maxLength": 3000 },
+        "targetPeserta": { "type": "string", "maxLength": 300 },
+        "lokasi": { "type": "string", "maxLength": 200 },
+        "tanggalMulai": { "type": "string", "maxLength": 30 },
+        "tanggalSelesai": { "type": "string", "maxLength": 30 },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Review", "Approved", "Pelaksanaan", "Evaluasi", "Selesai"]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["panitia", "sekolah"]
+        },
+        "totalAnggaran": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["judul", "tanggalMulai", "tanggalSelesai", "status", "visibility", "ownerId", "createdAt", "updatedAt"]
+    },
+    "PanitiaMember": {
+      "title": "PanitiaMember",
+      "description": "Anggota panitia kegiatan beserta divisi dan jabatan.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nama": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "divisi": { "type": "string", "maxLength": 80 },
+        "jabatan": { "type": "string", "maxLength": 80 },
+        "kontakWa": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nama", "divisi", "jabatan", "createdAt", "updatedAt"]
+    },
+    "BudgetItem": {
+      "title": "BudgetItem",
+      "description": "Item rencana anggaran biaya (RAB) kegiatan.",
+      "type": "object",
+      "properties": {
+        "namaItem": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "kategori": { "type": "string", "maxLength": 80 },
+        "qty": { "type": "number" },
+        "satuan": { "type": "string", "maxLength": 40 },
+        "hargaSatuan": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["namaItem", "kategori", "qty", "hargaSatuan", "ownerId", "createdAt", "updatedAt"]
+    },
+    "RundownItem": {
+      "title": "RundownItem",
+      "description": "Susunan acara kegiatan per sesi.",
+      "type": "object",
+      "properties": {
+        "waktuMulai": { "type": "string", "maxLength": 20 },
+        "waktuSelesai": { "type": "string", "maxLength": 20 },
+        "sesi": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "penanggungJawab": { "type": "string", "maxLength": 120 },
+        "lokasi": { "type": "string", "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["waktuMulai", "waktuSelesai", "sesi", "ownerId", "createdAt", "updatedAt"]
+    },
+    "TimelineTask": {
+      "title": "TimelineTask",
+      "description": "Tugas persiapan kegiatan dengan offset pengingat otomatis.",
+      "type": "object",
+      "properties": {
+        "judul": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "deadline": { "type": "string", "maxLength": 30 },
+        "picId": { "type": "string", "maxLength": 128 },
+        "picName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "done"] },
+        "reminderOffsets": { "type": "array" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["judul", "deadline", "status", "reminderOffsets", "ownerId", "createdAt", "updatedAt"]
+    },
+    "RealisasiItem": {
+      "title": "RealisasiItem",
+      "description": "Catatan realisasi anggaran dan dokumentasi pasca-kegiatan.",
+      "type": "object",
+      "properties": {
+        "namaItem": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "anggaranRencana": { "type": "number" },
+        "anggaranRealisasi": { "type": "number" },
+        "catatan": { "type": "string", "maxLength": 1000 },
+        "fotoUrl": { "type": "string", "maxLength": 1000 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["namaItem", "anggaranRencana", "anggaranRealisasi", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Evaluasi": {
+      "title": "Evaluasi",
+      "description": "Penilaian akhir, kendala, dan rekomendasi kegiatan.",
+      "type": "object",
+      "properties": {
+        "rating": { "type": "number" },
+        "kelebihan": { "type": "string", "maxLength": 2000 },
+        "kendala": { "type": "string", "maxLength": 2000 },
+        "rekomendasi": { "type": "string", "maxLength": 2000 },
+        "reviewerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["rating", "rekomendasi", "reviewerId", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Riwayat percakapan AI Agent per pengguna.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "content", "createdAt"]
+    },
+    "Holiday": {
+      "title": "Holiday",
+      "description": "Hari libur nasional dan cuti bersama Indonesia.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 20 },
+        "name": { "type": "string", "maxLength": 160 },
+        "isNationalHoliday": { "type": "boolean" },
+        "year": { "type": "integer" },
+        "source": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["date", "name", "isNationalHoliday", "year"]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Jadwal pengingat otomatis tugas/agenda beserta status pengiriman.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kegiatanId": { "type": "string", "maxLength": 128 },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "targetDate": { "type": "string", "maxLength": 30 },
+        "offsetDays": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "sent", "snoozed", "done"] },
+        "reminderSentFlags": { "type": "object" },
+        "channels": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "targetDate", "offsetDays", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Notifikasi in-app untuk bel notifikasi pengguna.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["reminder", "approval", "holiday_warning", "system"] },
+        "read": { "type": "boolean" },
+        "link": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "type", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Profil pengguna privat termasuk email, nomor WA, role RBAC, dan preferensi notifikasi."
+    },
+    "/users_directory/{userId}": {
+      "schema": { "$ref": "#/entities/UserDirectory" },
+      "description": "Direktori anggota sekolah non-PII untuk penugasan panitia."
+    },
+    "/users/{userId}/chat_history/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Riwayat chat asisten AI milik masing-masing pengguna."
+    },
+    "/kegiatan/{kegiatanId}": {
+      "schema": { "$ref": "#/entities/Kegiatan" },
+      "description": "Dokumen proposal dan agenda kegiatan SMA."
+    },
+    "/kegiatan/{kegiatanId}/panitia/{memberId}": {
+      "schema": { "$ref": "#/entities/PanitiaMember" },
+      "description": "Daftar anggota panitia kegiatan."
+    },
+    "/kegiatan/{kegiatanId}/budget_items/{itemId}": {
+      "schema": { "$ref": "#/entities/BudgetItem" },
+      "description": "Rincian anggaran biaya kegiatan."
+    },
+    "/kegiatan/{kegiatanId}/rundown/{rundownId}": {
+      "schema": { "$ref": "#/entities/RundownItem" },
+      "description": "Susunan acara kegiatan."
+    },
+    "/kegiatan/{kegiatanId}/timeline/{taskId}": {
+      "schema": { "$ref": "#/entities/TimelineTask" },
+      "description": "Timeline tugas persiapan dan offset pengingat."
+    },
+    "/kegiatan/{kegiatanId}/realisasi/{realisasiId}": {
+      "schema": { "$ref": "#/entities/RealisasiItem" },
+      "description": "Realisasi anggaran dan dokumentasi kegiatan."
+    },
+    "/kegiatan/{kegiatanId}/evaluasi/{evaluasiId}": {
+      "schema": { "$ref": "#/entities/Evaluasi" },
+      "description": "Evaluasi dan rating pasca-kegiatan."
+    },
+    "/holidays/{holidayId}": {
+      "schema": { "$ref": "#/entities/Holiday" },
+      "description": "Data hari libur nasional dan cuti bersama Indonesia."
+    },
+    "/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/Reminder" },
+      "description": "Antrean dan riwayat pengingat otomatis per pengguna."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Notifikasi bel in-app per pengguna."
+    }
+  }
+}
