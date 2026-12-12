@@ -80,7 +80,7 @@ if (!apiKey) throw new Error('API Key Gemini belum diset di environment variable
 const historyText = chatHistory.slice(-8).map((c) => `${c.role}: ${c.content}`).join('\n');
 const systemPrompt = `Kamu adalah asisten perencana kegiatan SMA. Jawab dengan singkat, jelas, dan terstruktur dalam Bahasa Indonesia.
 Konteks Hari Libur: ${JSON.stringify(holidays)}
-Konteks Proposal Aktif: ${activeProposal ? activeProposal.judul : 'Tidak ada'}
+Konteks Proposal Aktif: ${kegiatanList?.[0]?.nama || 'Tidak ada'}
 
 Riwayat Percakapan:
 ${historyText}
